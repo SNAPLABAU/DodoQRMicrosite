@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+* {
+margin: 0;
+padding: 0;
+box-sizing: border-box;
+}
+
+body {
+font-family: 'Gilroy', 'Montserrat', sans-serif;
+background: transparent;
+margin: 0;
+padding: 0;
+}
+
+#one {
+position: relative;
+max-width: 400px;
+width: 100%;
+margin: 0 auto;
+background: transparent;
+border-radius: 16px;
+padding: 16px;
+border: none;
+overflow: hidden;
+box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+color: #ffffff;
+}
+
+#nameForm {
+position: relative;
+z-index: 1;
+display: flex;
+flex-direction: column;
+gap: 16px;
+}
+
+.field-group {
+display: flex;
+flex-direction: column;
+gap: 6px;
+}
+
+label {
+color: #ffffff;
+font-size: 13px;
+font-weight: 600;
+letter-spacing: 0.5px;
+text-shadow: none;
+}
+
+input[type="text"],
+input[type="tel"] {
+width: 100%;
+padding: 12px;
+border: 2px solid #333333;
+border-radius: 8px;
+font-size: 16px;
+font-family: 'Gilroy', 'Montserrat', sans-serif;
+outline: none;
+color: #ffffff;
+background-color: #1a1a1a;
+box-sizing: border-box;
+}
+
+input[type="text"]:focus,
+input[type="tel"]:focus {
+outline: none;
+box-shadow: none;
+}
+
+input::placeholder {
+color: #aaa;
+}
+
+#userFirstName,
+#userLastName {
+text-transform: uppercase;
+}
+
+@property --angle {
+syntax: '<angle>';
+initial-value: 0deg;
+inherits: false;
+}
+
+@keyframes border-chase {
+to { --angle: 360deg; }
+}
+
+.input-wrapper {
+position: relative;
+padding: 2px;
+border-radius: 10px;
+background: transparent;
+}
+
+.input-wrapper:focus-within {
+background: conic-gradient(from var(--angle), transparent 0deg, #006B32 40deg, #009345 62deg, #4FD18B 75deg, transparent 100deg, transparent 360deg);
+animation: border-chase 2s linear infinite;
+filter: drop-shadow(0 0 5px rgba(0, 147, 69, 0.55));
+}
+
+.input-wrapper input {
+display: block;
+border-radius: 8px;
+}
+
+.phone-row {
+display: flex;
+gap: 8px;
+align-items: stretch;
+}
+
+@media (max-width: 354px) {
+.phone-row {
+flex-direction: column;
+}
+.country-picker-btn {
+width: 100%;
+}
+}
+
+.phone-row .input-wrapper {
+flex: 1;
+}
+
+.country-picker {
+position: relative;
+}
+
+.country-picker-btn {
+width: 100%;
+padding: 12px 10px;
+border: 2px solid #333333;
+border-radius: 8px;
+font-size: 13px;
+font-family: 'Gilroy', 'Montserrat', sans-serif;
+font-weight: 600;
+color: #ffffff;
+background-color: #1a1a1a;
+cursor: pointer;
+text-align: left;
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+box-sizing: border-box;
+}
+
+.country-picker-dropdown {
+display: none;
+position: absolute;
+top: calc(100% + 4px);
+left: 0;
+width: 260px;
+/* Cap to viewport so it never clips off-screen on narrow devices */
+max-width: calc(100vw - 32px);
+background: #1a1a1a;
+border: 2px solid #333333;
+border-radius: 8px;
+z-index: 200;
+box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+overflow: hidden;
+}
+
+.country-picker-dropdown.open {
+display: block;
+}
+
+.country-picker-search {
+width: 100%;
+padding: 10px 12px;
+border: none;
+border-bottom: 2px solid #333333;
+font-size: 14px;
+font-family: 'Gilroy', 'Montserrat', sans-serif;
+color: #ffffff;
+background-color: #1a1a1a;
+outline: none;
+box-sizing: border-box;
+}
+
+.country-picker-list {
+max-height: 210px;
+overflow-y: auto;
+}
+
+.country-picker-option {
+padding: 9px 12px;
+font-size: 13px;
+font-family: 'Gilroy', 'Montserrat', sans-serif;
+color: #ffffff;
+cursor: pointer;
+}
+
+.country-picker-option:hover {
+background: #2a2a2a;
+}
+
+.country-picker-option.selected {
+background: #009345;
+color: #ffffff;
+}
+
+.country-picker-empty {
+padding: 10px 12px;
+font-size: 13px;
+font-family: 'Gilroy', 'Montserrat', sans-serif;
+color: #aaa;
+}
+
+select {
+width: 100%;
+padding: 12px;
+border: 2px solid #333333;
+border-radius: 8px;
+font-size: 16px;
+font-family: 'Gilroy', 'Montserrat', sans-serif;
+outline: none;
+color: #ffffff;
+background-color: #1a1a1a;
+box-sizing: border-box;
+cursor: pointer;
+appearance: none;
+-webkit-appearance: none;
+background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23ffffff' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+background-repeat: no-repeat;
+background-position: right 12px center;
+}
+
+select option {
+background-color: #1a1a1a;
+color: #ffffff;
+}
+
+.field-error {
+font-size: 12px;
+font-family: 'Gilroy', 'Montserrat', sans-serif;
+font-weight: 600;
+color: #FF7A7A;
+display: none;
+}
+
+.checkbox-group {
+gap: 4px;
+}
+
+.checkbox-label {
+display: flex;
+align-items: flex-start;
+gap: 10px;
+cursor: pointer;
+font-size: 12px;
+font-weight: 400;
+letter-spacing: 0;
+text-shadow: none;
+line-height: 1.4;
+}
+
+input[type="checkbox"] {
+width: 17px;
+height: 17px;
+min-width: 17px;
+margin-top: 1px;
+cursor: pointer;
+accent-color: #009345;
+}
+
+.tc-link {
+color: #ffffff;
+text-decoration: underline;
+cursor: pointer;
+}
+
+
+#generateButton {
+position: relative;
+z-index: 1;
+display: flex;
+justify-content: center;
+align-items: center;
+width: 100%;
+padding: 14px;
+background: #009345;
+color: #ffffff;
+border: none;
+border-radius: 8px;
+cursor: pointer;
+font-size: 16px;
+font-family: 'Gilroy', 'Montserrat', sans-serif;
+font-weight: 700;
+letter-spacing: 0.5px;
+margin-top: 8px;
+transition: background 0.3s ease, transform 0.1s ease, box-shadow 0.3s ease;
+box-shadow: 0 4px 12px rgba(0, 147, 69, 0.3);
+}
+
+#generateButton:hover {
+background: linear-gradient(145deg, #009345, #007536);
+box-shadow: 0 6px 16px rgba(0, 147, 69, 0.4);
+}
+
+#generateButton:active {
+transform: scale(0.98);
+box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+#nextMessage {
+position: relative;
+z-index: 1;
+color: #ffffff;
+text-align: center;
+margin-top: 20px;
+display: none;
+font-size: 14px;
+text-shadow: none;
+}
+
+/* ── Narrow screen adjustments (S8/S9 = 360px) ── */
+@media (max-width: 380px) {
+#one {
+padding: 12px;
+}
+}
+</style>
+</head>
+<body>
+<div id="one">
+<form id="nameForm">
+<div class="field-group">
+<label for="userFirstName">First Name</label>
+<div class="input-wrapper"><input type="text" id="userFirstName" placeholder="First Name" maxlength="10" required></div>
+<div id="firstNameError" class="field-error"></div>
+</div>
+
+<div class="field-group">
+<label for="userLastName">Last Name</label>
+<div class="input-wrapper"><input type="text" id="userLastName" placeholder="Last Name" maxlength="10" required></div>
+<div id="lastNameError" class="field-error"></div>
+</div>
+
+<div class="field-group">
+<label for="userPhoneNumber">Phone Number</label>
+<div class="phone-row">
+<div class="country-picker" id="countryPicker">
+<button type="button" class="country-picker-btn" id="countryPickerBtn">Australia +61</button>
+<div class="country-picker-dropdown" id="countryPickerDropdown">
+<input type="text" class="country-picker-search" id="countryPickerSearch" placeholder="Search country...">
+<div class="country-picker-list" id="countryPickerList"></div>
+</div>
+<input type="hidden" id="countryCode" value="+61">
+</div>
+<div class="input-wrapper"><input type="tel" id="userPhoneNumber" placeholder="412 345 678" required></div>
+</div>
+<div id="phoneError" class="field-error"></div>
+</div>
+
+<div class="field-group checkbox-group">
+<label class="checkbox-label">
+<input type="checkbox" id="agreeTerms" required>
+<span>I agree to the <a class="tc-link" href="#t-c" target="_parent">terms and conditions</a></span>
+</label>
+</div>
+
+<button type="submit" id="generateButton">Generate QR Code</button>
+<p id="submitBlockedMsg" style="display:none;margin-top:10px;font-size:12px;font-weight:600;color:#FF7A7A;text-align:center;"></p>
+</form>
+
+<p id="nextMessage">Please scroll down to view QR Code</p>
+</div>
+<script>
+(function() {
+// ── Country picker ────────────────────────────────────────────
+const COUNTRIES = [
+{n:'Afghanistan',d:'+93'},{n:'Albania',d:'+355'},{n:'Algeria',d:'+213'},
+{n:'American Samoa',d:'+1684'},{n:'Andorra',d:'+376'},{n:'Angola',d:'+244'},
+{n:'Anguilla',d:'+1264'},{n:'Antigua and Barbuda',d:'+1268'},{n:'Argentina',d:'+54'},
+{n:'Armenia',d:'+374'},{n:'Aruba',d:'+297'},{n:'Australia',d:'+61'},
+{n:'Austria',d:'+43'},{n:'Azerbaijan',d:'+994'},{n:'Bahamas',d:'+1242'},
+{n:'Bahrain',d:'+973'},{n:'Bangladesh',d:'+880'},{n:'Barbados',d:'+1246'},
+{n:'Belarus',d:'+375'},{n:'Belgium',d:'+32'},{n:'Belize',d:'+501'},
+{n:'Benin',d:'+229'},{n:'Bermuda',d:'+1441'},{n:'Bhutan',d:'+975'},
+{n:'Bolivia',d:'+591'},{n:'Bosnia and Herzegovina',d:'+387'},{n:'Botswana',d:'+267'},
+{n:'Brazil',d:'+55'},{n:'British Indian Ocean Territory',d:'+246'},{n:'Brunei',d:'+673'},
+{n:'Bulgaria',d:'+359'},{n:'Burkina Faso',d:'+226'},{n:'Burundi',d:'+257'},
+{n:'Cambodia',d:'+855'},{n:'Cameroon',d:'+237'},{n:'Canada',d:'+1'},
+{n:'Cape Verde',d:'+238'},{n:'Cayman Islands',d:'+1345'},{n:'Central African Republic',d:'+236'},
+{n:'Chad',d:'+235'},{n:'Chile',d:'+56'},{n:'China',d:'+86'},
+{n:'Colombia',d:'+57'},{n:'Comoros',d:'+269'},{n:'Congo',d:'+242'},
+{n:'Cook Islands',d:'+682'},{n:'Costa Rica',d:'+506'},{n:'Croatia',d:'+385'},
+{n:'Cuba',d:'+53'},{n:'Cyprus',d:'+357'},{n:'Czech Republic',d:'+420'},
+{n:'Denmark',d:'+45'},{n:'Djibouti',d:'+253'},{n:'Dominica',d:'+1767'},
+{n:'Dominican Republic',d:'+1809'},{n:'Ecuador',d:'+593'},{n:'Egypt',d:'+20'},
+{n:'El Salvador',d:'+503'},{n:'Equatorial Guinea',d:'+240'},{n:'Eritrea',d:'+291'},
+{n:'Estonia',d:'+372'},{n:'Eswatini',d:'+268'},{n:'Ethiopia',d:'+251'},
+{n:'Falkland Islands',d:'+500'},{n:'Faroe Islands',d:'+298'},{n:'Fiji',d:'+679'},
+{n:'Finland',d:'+358'},{n:'France',d:'+33'},{n:'French Guiana',d:'+594'},
+{n:'French Polynesia',d:'+689'},{n:'Gabon',d:'+241'},{n:'Gambia',d:'+220'},
+{n:'Georgia',d:'+995'},{n:'Germany',d:'+49'},{n:'Ghana',d:'+233'},
+{n:'Gibraltar',d:'+350'},{n:'Greece',d:'+30'},{n:'Greenland',d:'+299'},
+{n:'Grenada',d:'+1473'},{n:'Guadeloupe',d:'+590'},{n:'Guam',d:'+1671'},
+{n:'Guatemala',d:'+502'},{n:'Guinea',d:'+224'},{n:'Guinea-Bissau',d:'+245'},
+{n:'Guyana',d:'+592'},{n:'Haiti',d:'+509'},{n:'Honduras',d:'+504'},
+{n:'Hong Kong',d:'+852'},{n:'Hungary',d:'+36'},{n:'Iceland',d:'+354'},
+{n:'India',d:'+91'},{n:'Indonesia',d:'+62'},{n:'Iran',d:'+98'},
+{n:'Iraq',d:'+964'},{n:'Ireland',d:'+353'},{n:'Israel',d:'+972'},
+{n:'Italy',d:'+39'},{n:'Ivory Coast',d:'+225'},{n:'Jamaica',d:'+1876'},
+{n:'Japan',d:'+81'},{n:'Jordan',d:'+962'},{n:'Kazakhstan',d:'+77'},
+{n:'Kenya',d:'+254'},{n:'Kiribati',d:'+686'},{n:'Kosovo',d:'+383'},
+{n:'Kuwait',d:'+965'},{n:'Kyrgyzstan',d:'+996'},{n:'Laos',d:'+856'},
+{n:'Latvia',d:'+371'},{n:'Lebanon',d:'+961'},{n:'Lesotho',d:'+266'},
+{n:'Liberia',d:'+231'},{n:'Libya',d:'+218'},{n:'Liechtenstein',d:'+423'},
+{n:'Lithuania',d:'+370'},{n:'Luxembourg',d:'+352'},{n:'Macau',d:'+853'},
+{n:'Madagascar',d:'+261'},{n:'Malawi',d:'+265'},{n:'Malaysia',d:'+60'},
+{n:'Maldives',d:'+960'},{n:'Mali',d:'+223'},{n:'Malta',d:'+356'},
+{n:'Marshall Islands',d:'+692'},{n:'Martinique',d:'+596'},{n:'Mauritania',d:'+222'},
+{n:'Mauritius',d:'+230'},{n:'Mexico',d:'+52'},{n:'Micronesia',d:'+691'},
+{n:'Moldova',d:'+373'},{n:'Monaco',d:'+377'},{n:'Mongolia',d:'+976'},
+{n:'Montenegro',d:'+382'},{n:'Montserrat',d:'+1664'},{n:'Morocco',d:'+212'},
+{n:'Mozambique',d:'+258'},{n:'Myanmar',d:'+95'},{n:'Namibia',d:'+264'},
+{n:'Nauru',d:'+674'},{n:'Nepal',d:'+977'},{n:'Netherlands',d:'+31'},
+{n:'New Caledonia',d:'+687'},{n:'New Zealand',d:'+64'},{n:'Nicaragua',d:'+505'},
+{n:'Niger',d:'+227'},{n:'Nigeria',d:'+234'},{n:'Niue',d:'+683'},
+{n:'North Korea',d:'+850'},{n:'North Macedonia',d:'+389'},{n:'Norway',d:'+47'},
+{n:'Oman',d:'+968'},{n:'Pakistan',d:'+92'},{n:'Palau',d:'+680'},
+{n:'Palestine',d:'+970'},{n:'Panama',d:'+507'},{n:'Papua New Guinea',d:'+675'},
+{n:'Paraguay',d:'+595'},{n:'Peru',d:'+51'},{n:'Philippines',d:'+63'},
+{n:'Poland',d:'+48'},{n:'Portugal',d:'+351'},{n:'Puerto Rico',d:'+1787'},
+{n:'Qatar',d:'+974'},{n:'Reunion',d:'+262'},{n:'Romania',d:'+40'},
+{n:'Russia',d:'+7'},{n:'Rwanda',d:'+250'},{n:'Saint Helena',d:'+290'},
+{n:'Saint Kitts and Nevis',d:'+1869'},{n:'Saint Lucia',d:'+1758'},
+{n:'Saint Vincent and the Grenadines',d:'+1784'},{n:'Samoa',d:'+685'},
+{n:'San Marino',d:'+378'},{n:'Sao Tome and Principe',d:'+239'},
+{n:'Saudi Arabia',d:'+966'},{n:'Senegal',d:'+221'},{n:'Serbia',d:'+381'},
+{n:'Seychelles',d:'+248'},{n:'Sierra Leone',d:'+232'},{n:'Singapore',d:'+65'},
+{n:'Slovakia',d:'+421'},{n:'Slovenia',d:'+386'},{n:'Solomon Islands',d:'+677'},
+{n:'Somalia',d:'+252'},{n:'South Africa',d:'+27'},{n:'South Korea',d:'+82'},
+{n:'South Sudan',d:'+211'},{n:'Spain',d:'+34'},{n:'Sri Lanka',d:'+94'},
+{n:'Sudan',d:'+249'},{n:'Suriname',d:'+597'},{n:'Sweden',d:'+46'},
+{n:'Switzerland',d:'+41'},{n:'Syria',d:'+963'},{n:'Taiwan',d:'+886'},
+{n:'Tajikistan',d:'+992'},{n:'Tanzania',d:'+255'},{n:'Thailand',d:'+66'},
+{n:'Timor-Leste',d:'+670'},{n:'Togo',d:'+228'},{n:'Tonga',d:'+676'},
+{n:'Trinidad and Tobago',d:'+1868'},{n:'Tunisia',d:'+216'},{n:'Turkey',d:'+90'},
+{n:'Turkmenistan',d:'+993'},{n:'Turks and Caicos Islands',d:'+1649'},
+{n:'Tuvalu',d:'+688'},{n:'Uganda',d:'+256'},{n:'Ukraine',d:'+380'},
+{n:'United Arab Emirates',d:'+971'},{n:'United Kingdom',d:'+44'},
+{n:'United States',d:'+1'},{n:'Uruguay',d:'+598'},{n:'Uzbekistan',d:'+998'},
+{n:'Vanuatu',d:'+678'},{n:'Venezuela',d:'+58'},{n:'Vietnam',d:'+84'},
+{n:'Wallis and Futuna',d:'+681'},{n:'Yemen',d:'+967'},
+{n:'Zambia',d:'+260'},{n:'Zimbabwe',d:'+263'}
+];
+
+// Per-country rules: min/max local digits (after stripping leading 0 and non-digits), example placeholder
+const RULES = {
+'+93':{min:9,max:9,ex:'70 123 4567'},
+'+355':{min:8,max:9,ex:'66 212 3456'},
+'+213':{min:9,max:9,ex:'551 23 45 67'},
+'+1684':{min:7,max:7,ex:'733 1234'},
+'+376':{min:6,max:9,ex:'312 345'},
+'+244':{min:9,max:9,ex:'923 123 456'},
+'+1264':{min:7,max:7,ex:'235 1234'},
+'+1268':{min:7,max:7,ex:'464 1234'},
+'+54':{min:10,max:10,ex:'11 1234 5678'},
+'+374':{min:8,max:8,ex:'77 123456'},
+'+297':{min:7,max:7,ex:'560 1234'},
+'+61':{min:9,max:9,ex:'412 345 678'},
+'+43':{min:10,max:13,ex:'664 123456'},
+'+994':{min:9,max:9,ex:'40 123 4567'},
+'+1242':{min:7,max:7,ex:'359 1234'},
+'+973':{min:8,max:8,ex:'3600 1234'},
+'+880':{min:10,max:10,ex:'1812 345678'},
+'+1246':{min:7,max:7,ex:'250 1234'},
+'+375':{min:9,max:9,ex:'29 123 4567'},
+'+32':{min:8,max:9,ex:'470 12 34 56'},
+'+501':{min:7,max:7,ex:'622 1234'},
+'+229':{min:8,max:8,ex:'90 12 3456'},
+'+1441':{min:7,max:7,ex:'370 1234'},
+'+975':{min:8,max:8,ex:'17 123456'},
+'+591':{min:8,max:8,ex:'71234567'},
+'+387':{min:8,max:8,ex:'61 123 456'},
+'+267':{min:8,max:8,ex:'71 123 456'},
+'+55':{min:10,max:11,ex:'11 9 1234 5678'},
+'+246':{min:7,max:7,ex:'380 1234'},
+'+673':{min:7,max:7,ex:'712 3456'},
+'+359':{min:8,max:9,ex:'48 123 456'},
+'+226':{min:8,max:8,ex:'70 123456'},
+'+257':{min:8,max:8,ex:'79 56 1234'},
+'+855':{min:8,max:9,ex:'91 234 567'},
+'+237':{min:9,max:9,ex:'671 234 567'},
+'+1':{min:10,max:10,ex:'212 555 0100'},
+'+238':{min:7,max:7,ex:'991 2345'},
+'+1345':{min:7,max:7,ex:'916 1234'},
+'+236':{min:8,max:8,ex:'70 01 23 45'},
+'+235':{min:8,max:8,ex:'63 01 23 45'},
+'+56':{min:9,max:9,ex:'2 2123 4567'},
+'+86':{min:11,max:11,ex:'139 1234 5678'},
+'+57':{min:10,max:10,ex:'301 234 5678'},
+'+269':{min:7,max:7,ex:'321 2345'},
+'+242':{min:9,max:9,ex:'06 123 4567'},
+'+682':{min:5,max:5,ex:'71234'},
+'+506':{min:8,max:8,ex:'8312 3456'},
+'+385':{min:8,max:9,ex:'91 234 5678'},
+'+53':{min:8,max:8,ex:'5 123 4567'},
+'+357':{min:8,max:8,ex:'96 123456'},
+'+420':{min:9,max:9,ex:'601 234 567'},
+'+45':{min:8,max:8,ex:'20 12 34 56'},
+'+253':{min:8,max:8,ex:'77 83 10 01'},
+'+1767':{min:7,max:7,ex:'275 1234'},
+'+1809':{min:10,max:10,ex:'809 234 5678'},
+'+593':{min:9,max:9,ex:'99 123 4567'},
+'+20':{min:10,max:10,ex:'100 123 4567'},
+'+503':{min:8,max:8,ex:'7012 3456'},
+'+240':{min:9,max:9,ex:'222 123 456'},
+'+291':{min:7,max:7,ex:'712 3456'},
+'+372':{min:7,max:8,ex:'5123 4567'},
+'+268':{min:8,max:8,ex:'7612 3456'},
+'+251':{min:9,max:9,ex:'91 123 4567'},
+'+500':{min:5,max:5,ex:'51234'},
+'+298':{min:6,max:6,ex:'211234'},
+'+679':{min:7,max:7,ex:'701 2345'},
+'+358':{min:9,max:10,ex:'41 123 4567'},
+'+33':{min:9,max:9,ex:'6 12 34 56 78'},
+'+594':{min:9,max:9,ex:'694 20 12 34'},
+'+689':{min:8,max:8,ex:'87 12 34 56'},
+'+241':{min:7,max:8,ex:'06 03 12 34'},
+'+220':{min:7,max:7,ex:'301 2345'},
+'+995':{min:9,max:9,ex:'555 12 34 56'},
+'+49':{min:10,max:11,ex:'151 23456789'},
+'+233':{min:9,max:9,ex:'23 123 4567'},
+'+350':{min:8,max:8,ex:'57123456'},
+'+30':{min:10,max:10,ex:'694 123 4567'},
+'+299':{min:6,max:6,ex:'221234'},
+'+1473':{min:7,max:7,ex:'403 1234'},
+'+590':{min:9,max:9,ex:'690 00 12 34'},
+'+1671':{min:7,max:7,ex:'300 1234'},
+'+502':{min:8,max:8,ex:'5123 4567'},
+'+224':{min:9,max:9,ex:'601 123 456'},
+'+245':{min:7,max:7,ex:'955 1234'},
+'+592':{min:7,max:7,ex:'609 1234'},
+'+509':{min:8,max:8,ex:'34 10 1234'},
+'+504':{min:8,max:8,ex:'9123 4567'},
+'+852':{min:8,max:8,ex:'5123 4567'},
+'+36':{min:9,max:9,ex:'20 123 4567'},
+'+354':{min:7,max:9,ex:'611 1234'},
+'+91':{min:10,max:10,ex:'98765 43210'},
+'+62':{min:9,max:12,ex:'812 345 6789'},
+'+98':{min:10,max:10,ex:'912 345 6789'},
+'+964':{min:10,max:10,ex:'781 234 5678'},
+'+353':{min:7,max:9,ex:'87 123 4567'},
+'+972':{min:9,max:9,ex:'50 234 5678'},
+'+39':{min:9,max:11,ex:'312 345 6789'},
+'+225':{min:10,max:10,ex:'01 23 45 67 89'},
+'+1876':{min:7,max:7,ex:'210 1234'},
+'+81':{min:10,max:11,ex:'90 1234 5678'},
+'+962':{min:9,max:9,ex:'79 123 4567'},
+'+77':{min:10,max:10,ex:'701 234 5678'},
+'+254':{min:9,max:9,ex:'712 345678'},
+'+686':{min:8,max:8,ex:'72001234'},
+'+383':{min:8,max:8,ex:'43 101 101'},
+'+965':{min:8,max:8,ex:'5000 0000'},
+'+996':{min:9,max:9,ex:'700 123 456'},
+'+856':{min:9,max:10,ex:'20 23 123 456'},
+'+371':{min:8,max:8,ex:'21 234 567'},
+'+961':{min:7,max:8,ex:'71 123 456'},
+'+266':{min:8,max:8,ex:'5012 3456'},
+'+231':{min:7,max:8,ex:'770 1234'},
+'+218':{min:9,max:9,ex:'91 234 5678'},
+'+423':{min:7,max:9,ex:'660 1234'},
+'+370':{min:8,max:8,ex:'61 234 567'},
+'+352':{min:8,max:9,ex:'621 123 456'},
+'+853':{min:8,max:8,ex:'6612 3456'},
+'+261':{min:9,max:9,ex:'32 12 345 67'},
+'+265':{min:9,max:9,ex:'991 234 567'},
+'+60':{min:9,max:10,ex:'12 345 6789'},
+'+960':{min:7,max:7,ex:'771 2345'},
+'+223':{min:8,max:8,ex:'65 01 23 45'},
+'+356':{min:8,max:8,ex:'9961 2345'},
+'+692':{min:7,max:7,ex:'235 1234'},
+'+596':{min:9,max:9,ex:'696 20 12 34'},
+'+222':{min:8,max:8,ex:'22 12 34 56'},
+'+230':{min:8,max:8,ex:'5251 2345'},
+'+52':{min:10,max:10,ex:'55 1234 5678'},
+'+691':{min:7,max:7,ex:'320 1234'},
+'+373':{min:8,max:8,ex:'62 212 345'},
+'+377':{min:8,max:9,ex:'6 12 34 56 78'},
+'+976':{min:8,max:8,ex:'88 12 3456'},
+'+382':{min:8,max:8,ex:'67 622 901'},
+'+1664':{min:7,max:7,ex:'492 1234'},
+'+212':{min:9,max:9,ex:'612 345 678'},
+'+258':{min:9,max:9,ex:'82 123 4567'},
+'+95':{min:9,max:10,ex:'9 250 12 345'},
+'+264':{min:9,max:9,ex:'81 123 4567'},
+'+674':{min:7,max:7,ex:'555 1234'},
+'+977':{min:10,max:10,ex:'98 4123 4567'},
+'+31':{min:9,max:9,ex:'6 12345678'},
+'+687':{min:6,max:6,ex:'751234'},
+'+64':{min:8,max:10,ex:'21 123 4567'},
+'+505':{min:8,max:8,ex:'8123 4567'},
+'+227':{min:8,max:8,ex:'93 123456'},
+'+234':{min:10,max:10,ex:'803 123 4567'},
+'+683':{min:4,max:4,ex:'7290'},
+'+850':{min:8,max:8,ex:'191 123 4567'},
+'+389':{min:8,max:8,ex:'70 123 456'},
+'+47':{min:8,max:8,ex:'41 23 45 67'},
+'+968':{min:8,max:8,ex:'9212 3456'},
+'+92':{min:10,max:10,ex:'300 1234567'},
+'+680':{min:7,max:7,ex:'620 1234'},
+'+970':{min:9,max:9,ex:'59 234 5678'},
+'+507':{min:8,max:8,ex:'6123 4567'},
+'+675':{min:8,max:8,ex:'7090 0000'},
+'+595':{min:9,max:9,ex:'961 456789'},
+'+51':{min:9,max:9,ex:'912 345 678'},
+'+63':{min:10,max:10,ex:'917 123 4567'},
+'+48':{min:9,max:9,ex:'512 345 678'},
+'+351':{min:9,max:9,ex:'912 345 678'},
+'+1787':{min:10,max:10,ex:'787 234 5678'},
+'+974':{min:8,max:8,ex:'3312 3456'},
+'+262':{min:9,max:9,ex:'692 12 34 56'},
+'+40':{min:9,max:9,ex:'721 234 567'},
+'+7':{min:10,max:10,ex:'912 345-67-89'},
+'+250':{min:9,max:9,ex:'788 123 456'},
+'+290':{min:4,max:4,ex:'2158'},
+'+1869':{min:7,max:7,ex:'765 2917'},
+'+1758':{min:7,max:7,ex:'584 1234'},
+'+508':{min:6,max:6,ex:'55 1234'},
+'+1784':{min:7,max:7,ex:'430 1234'},
+'+685':{min:7,max:7,ex:'721 1234'},
+'+378':{min:10,max:10,ex:'0549 886377'},
+'+239':{min:7,max:7,ex:'981 2345'},
+'+966':{min:9,max:9,ex:'50 123 4567'},
+'+221':{min:9,max:9,ex:'70 123 45 67'},
+'+381':{min:8,max:9,ex:'60 1234567'},
+'+248':{min:7,max:7,ex:'250 1234'},
+'+232':{min:8,max:8,ex:'25 123456'},
+'+65':{min:8,max:8,ex:'9123 4567'},
+'+421':{min:9,max:9,ex:'912 123 456'},
+'+386':{min:8,max:8,ex:'31 234 567'},
+'+677':{min:7,max:7,ex:'750 1234'},
+'+252':{min:8,max:9,ex:'9 1234 567'},
+'+27':{min:9,max:9,ex:'71 234 5678'},
+'+82':{min:10,max:11,ex:'10 1234 5678'},
+'+211':{min:9,max:9,ex:'977 123 456'},
+'+34':{min:9,max:9,ex:'612 345 678'},
+'+94':{min:9,max:9,ex:'71 234 5678'},
+'+249':{min:9,max:9,ex:'91 123 4567'},
+'+597':{min:7,max:7,ex:'741 2345'},
+'+46':{min:7,max:9,ex:'70 123 45 67'},
+'+41':{min:9,max:9,ex:'79 123 45 67'},
+'+963':{min:9,max:9,ex:'944 567 890'},
+'+886':{min:9,max:9,ex:'912 345 678'},
+'+992':{min:9,max:9,ex:'93 123 4567'},
+'+255':{min:9,max:9,ex:'74 123 4567'},
+'+66':{min:9,max:9,ex:'81 234 5678'},
+'+670':{min:7,max:8,ex:'7721 2345'},
+'+228':{min:8,max:8,ex:'90 11 23 45'},
+'+676':{min:5,max:7,ex:'7715 123'},
+'+1868':{min:7,max:7,ex:'291 1234'},
+'+216':{min:8,max:8,ex:'20 123 456'},
+'+90':{min:10,max:10,ex:'532 123 4567'},
+'+993':{min:8,max:8,ex:'65 123456'},
+'+1649':{min:7,max:7,ex:'231 1234'},
+'+688':{min:5,max:6,ex:'90123'},
+'+256':{min:9,max:9,ex:'712 345678'},
+'+380':{min:9,max:9,ex:'50 123 4567'},
+'+971':{min:9,max:9,ex:'50 123 4567'},
+'+44':{min:10,max:10,ex:'7911 123456'},
+'+598':{min:8,max:9,ex:'94 231 234'},
+'+998':{min:9,max:9,ex:'91 234 56 78'},
+'+678':{min:7,max:7,ex:'591 2345'},
+'+58':{min:10,max:10,ex:'412 123 4567'},
+'+84':{min:9,max:10,ex:'91 234 5678'},
+'+681':{min:6,max:6,ex:'821234'},
+'+967':{min:9,max:9,ex:'71 234 5678'},
+'+260':{min:9,max:9,ex:'955 123456'},
+'+263':{min:9,max:9,ex:'71 123 4567'}
+};
+const DEFAULT_RULE = {min:7,max:15,ex:'Enter your number'};
+
+let selectedDial = '+61';
+
+const pickerBtn      = document.getElementById('countryPickerBtn');
+const pickerDropdown = document.getElementById('countryPickerDropdown');
+const pickerSearch   = document.getElementById('countryPickerSearch');
+const pickerList     = document.getElementById('countryPickerList');
+const countryCodeHidden = document.getElementById('countryCode');
+
+function renderList(q) {
+q = (q || '').toLowerCase();
+const filtered = q
+? COUNTRIES.filter(c => c.n.toLowerCase().includes(q) || c.d.includes(q))
+: COUNTRIES;
+if (!filtered.length) {
+pickerList.innerHTML = '<div class="country-picker-empty">No results</div>';
+return;
+}
+pickerList.innerHTML = filtered.map(c =>
+`<div class="country-picker-option${c.d === selectedDial ? ' selected' : ''}" data-dial="${c.d}" data-name="${c.n}">${c.n} ${c.d}</div>`
+).join('');
+}
+
+function openPicker() {
+pickerDropdown.classList.add('open');
+pickerSearch.value = '';
+renderList('');
+pickerSearch.focus();
+const sel = pickerList.querySelector('.selected');
+if (sel) sel.scrollIntoView({ block: 'nearest' });
+}
+
+function closePicker() {
+pickerDropdown.classList.remove('open');
+}
+
+pickerBtn.addEventListener('click', () => {
+pickerDropdown.classList.contains('open') ? closePicker() : openPicker();
+});
+
+pickerSearch.addEventListener('input', () => renderList(pickerSearch.value));
+
+pickerList.addEventListener('click', (e) => {
+const opt = e.target.closest('.country-picker-option');
+if (!opt) return;
+selectedDial = opt.dataset.dial;
+countryCodeHidden.value = selectedDial;
+pickerBtn.textContent = `${opt.dataset.name} ${selectedDial}`;
+const rule = RULES[selectedDial] || DEFAULT_RULE;
+document.getElementById('userPhoneNumber').placeholder = rule.ex;
+document.getElementById('phoneError').style.display = 'none';
+closePicker();
+});
+
+document.addEventListener('click', (e) => {
+if (!document.getElementById('countryPicker').contains(e.target)) closePicker();
+});
+
+renderList('');
+// ─────────────────────────────────────────────────────────────
+
+
+// ── Name content filter ──────────────────────────────────────
+// Substring check: these strings never appear innocently inside a real name token
+const NAME_FILTER_SUBSTR = [
+  'fuck','shit','cunt','nigger','nigga','wank','jizz','porn','dildo',
+  'faggot','pedo','bastard','whore','slut','twat','pussy','bitch','piss',
+  'pedophil','paedophil','motherfuck',
+
+  // Gen Z / internet slang (negative / risky)
+  'simp','incel','sigma','skibidi','gyatt','rizz','rizzler','fanumtax',
+  'goon','gooner','gooning','edging','sus','baka','degenerate',
+  'npc','kys','diepls','stfu','gtfo','lmao','lmfao','ratio','owned',
+  'bozo','clown','loser','cringe','yikes','mid','trash','garbage',
+  'horny','thirsty','thot','hoe','daddy','mommy','uwu','owo',
+  'balls','nuts','cum','nut','milf','gilf',
+
+  // Variations / bypass attempts
+  'fuk','fuq','phuck','sh1t','b1tch','biatch','c*nt','n1gga','n1gger',
+  'azz','ass','a$$','d1ck','dick','cock','cok','dik',
+];
+// Exact token check: common offensive words that could be substrings of real names
+const NAME_FILTER_EXACT = [
+  'ass','arse','cock','dick','fag','boob','tit','cum','boner','horny',
+  'anal','anus','thot','hoe','zaddy','rape','rapist','nazi','hitler',
+  'tranny','retard','dyke','cracker','paki','gook','spic','kike','chink',
+  'wop','sexy','skank','slag','incel','coomer',
+  // Notorious criminals & figures
+  'epstein','manson','bundy','dahmer','gacy','savile',
+  'osama','saddam','khomeini','mussolini','stalin','himmler','goebbels',
+];
+// Legitimate names that happen to contain a filtered substring — checked per token.
+// A token matching this set skips all bad-word checks for that token only.
+const NAME_FILTER_ALLOWLIST = new Set([
+  // -dick- surnames
+  'dickson','dickinson','dickens','dickie','dickey','dickman',
+  // -cock- surnames
+  'cockburn','hancock','babcock','woodcock','hitchcock','leacock',
+  'alcock','laycock','maycock','peacock','pocock','silcock','wilcock',
+  // -cum- surnames
+  'cummings','cummins','cumming','cumberland','cumber',
+  // -nut- surnames
+  'nuttall','nutall','nuttell','nutley',
+  // -tit- surnames
+  'titmuss','titmus',
+  // -simp- surnames
+  'simpson','simpkins','simpkin',
+  // -ass- surnames & first names
+  'hassall','hassan','hassett','bassett','cassidy','cassandra','massimo',
+  // -hoe- surnames
+  'hoek','hoehn','hoeven',
+]);
+
+function normalizeTok(s) {
+  // Collapse common leet substitutions then strip non-alpha
+  return s.toLowerCase()
+    .replace(/[@4]/g,'a').replace(/3/g,'e').replace(/[1!|]/g,'i')
+    .replace(/0/g,'o').replace(/[$5]/g,'s').replace(/[+]/g,'t')
+    .replace(/[^a-z]/g,'');
+}
+
+function containsBadWord(str) {
+  const tokens = str.trim().split(/[\s\-]+/).filter(Boolean);
+  for (const tok of tokens) {
+    const n = normalizeTok(tok);
+    if (!n) continue;
+    if (NAME_FILTER_ALLOWLIST.has(n)) continue; // legitimate surname — skip checks
+    if (NAME_FILTER_SUBSTR.some(w => n.includes(w))) return true;
+    if (NAME_FILTER_EXACT.includes(n)) return true;
+  }
+  return false;
+}
+
+function toCaps(str) {
+  return str.trim().toUpperCase();
+}
+
+function validateNameField(inputEl, errorEl) {
+  const val = inputEl.value.trim();
+  if (val && containsBadWord(val)) {
+    errorEl.textContent = 'Please enter a valid name.';
+    errorEl.style.display = 'block';
+    return false;
+  }
+  errorEl.style.display = 'none';
+  return true;
+}
+
+const firstNameInput  = document.getElementById('userFirstName');
+const lastNameInput   = document.getElementById('userLastName');
+const firstNameError  = document.getElementById('firstNameError');
+const lastNameError   = document.getElementById('lastNameError');
+
+firstNameInput.addEventListener('blur', () => {
+  if (firstNameInput.value.trim()) firstNameInput.value = toCaps(firstNameInput.value);
+  validateNameField(firstNameInput, firstNameError);
+});
+lastNameInput.addEventListener('blur', () => {
+  if (lastNameInput.value.trim()) lastNameInput.value = toCaps(lastNameInput.value);
+  validateNameField(lastNameInput, lastNameError);
+});
+// ─────────────────────────────────────────────────────────────
+
+const form = document.getElementById('nameForm');
+
+form.addEventListener('submit', (e) => {
+e.preventDefault();
+const fnOk = validateNameField(firstNameInput, firstNameError);
+const lnOk = validateNameField(lastNameInput,  lastNameError);
+if (!fnOk || !lnOk) return;
+const countryCode = document.getElementById('countryCode').value;
+const rawPhone = document.getElementById('userPhoneNumber').value.trim();
+// Strip all formatting characters, then remove leading zeros
+const digits = rawPhone.replace(/[\s\-().+]/g, '').replace(/^0+/, '');
+const phoneError = document.getElementById('phoneError');
+const rule = RULES[countryCode] || DEFAULT_RULE;
+if (digits.length < rule.min || digits.length > rule.max) {
+const range = rule.min === rule.max ? `${rule.min}` : `${rule.min}–${rule.max}`;
+phoneError.textContent = `Invalid number — expected ${range} digits without a leading 0. Example: ${rule.ex}`;
+phoneError.style.display = 'block';
+return;
+}
+phoneError.style.display = 'none';
+const formData = {
+type: 'cny-form-submit',
+firstName: toCaps(document.getElementById('userFirstName').value),
+lastName: toCaps(document.getElementById('userLastName').value),
+phoneNumber: countryCode + digits,
+};
+window.postMessage(formData, '*');
+document.getElementById('nextMessage').style.display = 'block';
+});
+
+// Listen for QR blocked feedback from QR embed
+window.addEventListener('message', (event) => {
+if (!event.data || event.data.type !== 'qr-blocked') return;
+const msg = document.getElementById('submitBlockedMsg');
+const secs = event.data.remainingMs ? Math.ceil(event.data.remainingMs / 1000) : 0;
+msg.textContent = event.data.reason === 'duplicate'
+  ? 'This phone number has already been registered.'
+  : `Please wait ${secs}s before generating another QR code.`;
+msg.style.display = 'block';
+setTimeout(() => { msg.style.display = 'none'; }, 4000);
+});
+
+// Listen for reset request from the QR embed (via parent)
+window.addEventListener('message', (event) => {
+if (!event.data || event.data.type !== 'cny-reset-form') return;
+form.reset();
+document.getElementById('nextMessage').style.display = 'none';
+});
+
+})();
+</script>
+</body>
+</html>

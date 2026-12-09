@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+* {
+margin: 0;
+padding: 0;
+box-sizing: border-box;
+}
+
+body {
+font-family: 'Gilroy', 'Montserrat', sans-serif;
+background: transparent;
+margin: 0;
+padding: 0;
+}
+
+#two {
+position: relative;
+max-width: 400px;
+width: 100%;
+margin: 0 auto;
+background: transparent;
+border-radius: 16px;
+padding: 20px;
+border: none;
+overflow: hidden;
+text-align: center;
+color: #ffffff;
+box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+box-sizing: border-box;
+}
+
+#generatedQRCodes {
+position: relative;
+z-index: 1;
+display: flex;
+flex-direction: column;
+align-items: center;
+width: 100%;
+}
+
+.qr-code {
+border: 10px solid #ffffff;
+border-radius: 8px;
+display: block;
+margin: auto;
+width: 100%;
+max-width: 300px;
+/* Height fallback for Chrome < 88 on older Android (S8/S9 era) */
+height: 300px;
+cursor: pointer;
+background-color: #ffffff;
+position: relative;
+overflow: hidden;
+box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+}
+
+@supports (aspect-ratio: 1/1) {
+.qr-code {
+height: auto;
+aspect-ratio: 1 / 1;
+}
+}
+
+
+.qr-code canvas,
+.qr-code img {
+display: block !important;
+width: 100% !important;
+height: 100% !important;
+position: absolute !important;
+top: 0 !important;
+left: 0 !important;
+}
+
+
+
+.qr-container {
+width: 100%;
+margin-bottom: 40px;
+transition: opacity 0.5s ease;
+}
+
+.qr-container.faded {
+opacity: 0.1;
+}
+
+#qrName {
+color: #ffffff;
+margin-top: 10px;
+font-size: 16px;
+font-weight: 600;
+text-shadow: none;
+}
+
+
+.download-btn {
+position: relative;
+z-index: 1;
+display: inline-block;
+background: #009345;
+color: #ffffff;
+border: none;
+border-radius: 8px;
+padding: 10px 20px;
+cursor: pointer;
+font-size: 14px;
+font-family: 'Gilroy', 'Montserrat', sans-serif;
+font-weight: 700;
+margin-top: 12px;
+transition: background 0.3s ease, transform 0.1s ease, box-shadow 0.3s ease;
+box-shadow: 0 4px 12px rgba(0, 147, 69, 0.3);
+}
+
+.download-btn:hover {
+background: linear-gradient(145deg, #009345, #007536);
+box-shadow: 0 6px 16px rgba(0, 147, 69, 0.4);
+}
+
+.download-btn:active {
+transform: scale(0.98);
+}
+
+#addChildButton {
+position: relative;
+z-index: 1;
+display: none;
+background: #009345;
+color: #ffffff;
+border: none;
+border-radius: 8px;
+padding: 12px 24px;
+cursor: pointer;
+font-size: 16px;
+font-family: 'Gilroy', 'Montserrat', sans-serif;
+font-weight: 700;
+margin-top: 20px;
+margin-left: auto;
+margin-right: auto;
+transition: background 0.3s ease, transform 0.1s ease, box-shadow 0.3s ease;
+box-shadow: 0 4px 12px rgba(0, 147, 69, 0.3);
+}
+
+#addChildButton:hover {
+background: linear-gradient(145deg, #009345, #007536);
+box-shadow: 0 6px 16px rgba(0, 147, 69, 0.4);
+}
+
+#addChildButton:active {
+transform: scale(0.98);
+}
+
+/* ── Lightbox ── */
+#qr-lightbox {
+display: none;
+position: fixed;
+top: 0;
+right: 0;
+bottom: 0;
+left: 0;
+background: rgba(0, 0, 0, 0.88);
+z-index: 9999;
+align-items: center;
+justify-content: center;
+flex-direction: column;
+padding: 20px;
+}
+
+@media (max-width: 380px) {
+#qr-lightbox {
+padding: 12px;
+}
+}
+
+#qr-lightbox.open {
+display: flex;
+}
+
+#qr-lightbox-content {
+background: transparent;
+border: none;
+border-radius: 16px;
+padding: 16px 12px 16px;
+text-align: center;
+max-width: 550px;
+width: 100%;
+box-shadow: 0 8px 40px rgba(0, 0, 0, 0.5);
+}
+
+#qr-lightbox-qr-img {
+width: 100%;
+max-width: 100%;
+height: auto;
+border: 10px solid #ffffff;
+border-radius: 8px;
+background: #fff;
+display: block;
+margin: 0 auto;
+box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+}
+
+#qr-lightbox-name {
+color: #ffffff;
+font-size: 15px;
+font-weight: 700;
+margin-top: 10px;
+text-shadow: none;
+}
+
+#qr-lightbox-back {
+display: inline-block;
+background: #009345;
+color: #ffffff;
+border: none;
+border-radius: 8px;
+padding: 8px 22px;
+cursor: pointer;
+font-size: 13px;
+font-family: 'Gilroy', 'Montserrat', sans-serif;
+font-weight: 700;
+margin-top: 10px;
+box-shadow: 0 4px 12px rgba(0, 147, 69, 0.3);
+transition: background 0.3s ease, transform 0.1s ease;
+}
+
+#qr-lightbox-back:hover {
+background: linear-gradient(145deg, #009345, #007536);
+}
+
+#qr-lightbox-back:active {
+transform: scale(0.98);
+}
+</style>
+</head>
+<body>
+<div id="two">
+<div id="generatedQRCodes"></div>
+<button id="addChildButton" onclick="addChild()">Add Another Person</button>
+</div>
+
+<!-- Lightbox / photobox -->
+<div id="qr-lightbox" role="dialog" aria-modal="true">
+<div id="qr-lightbox-content">
+  <img id="qr-lightbox-qr-img" src="" alt="QR Code enlarged">
+  <p id="qr-lightbox-name"></p>
+  <button id="qr-lightbox-back" onclick="closeLightbox()">&#8592; Back</button>
+</div>
+</div>
+
+<script>
+(function() {
+// QR Generation Service Configuration
+const QR_SERVICE_URL = 'https://qr-gen.snap-snap.com.au/generate'; // Change to https://qr-gen.snaplab.com/generate for production
+const QR_SECRET_KEY = 'snapapple'; // Must match server SECRET_KEY
+const QR_EVENT_NAME = 'Dodo2026'; // Event name for CSV grouping
+const QR_DIMENSIONS = '400x400'; // QR code size
+const QR_INCLUDE_QUANTITY = false; // Set to true to append (q:N) to the encrypted filename
+
+const public_key = `-----BEGIN PUBLIC KEY-----
+MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQC+V/HykC+y7ZmtKnKkI5AeSTEU
+ug+x88YBjIQiz6fxZms7IgyA0z9sb/ar/qUEbnz9LbzNVgzlTO1dhJ2vKvHl+btS
+7b562xKHcOMDQsClb3IQAP1mZDs4qHy2usPAcST5xj6ndsAN7mIC5I/lKfQYaudB
+cjvpdiQ7G31SebqKmQIDAQAB
+-----END PUBLIC KEY-----`;
+
+// ── Player stats (s3–s7) ─────────────────────────────────────
+// Random stats for each QR. Tweak the ranges below.
+const STAT_RANGES = {
+  totalRunsBatting: [2000, 3000], // s4
+  highestScore:     [100, 154],   // s5
+  totalWickets:     [70, 98],     // s6
+  bowlingAverage:   [18, 25],     // runs given away per wicket (lower is better)
+  overallScore:     [90, 99],     // s3 (worked out from the stats above)
+};
+// s7 (runs given away bowling) = wickets x bowling average, so it always fits the wickets
+
+function randInt(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+// Where a value sits in its range, 0 (low end) to 1 (high end)
+function rangePos(value, [min, max]) {
+  return Math.max(0, Math.min(1, (value - min) / (max - min)));
+}
+
+function generateStats() {
+  const R = STAT_RANGES;
+  const totalRunsBatting = randInt(...R.totalRunsBatting);
+  const highestScore     = randInt(...R.highestScore);
+  const totalWickets     = randInt(...R.totalWickets);
+  const bowlingAverage   = R.bowlingAverage[0] + Math.random() * (R.bowlingAverage[1] - R.bowlingAverage[0]);
+  const totalRunsBowling = Math.round(totalWickets * bowlingAverage);
+
+  // Overall: more batting runs, a higher top score, more wickets and a
+  // lower bowling average all push it up.
+  const rating =
+      0.35 * rangePos(totalRunsBatting, R.totalRunsBatting)
+    + 0.15 * rangePos(highestScore, R.highestScore)
+    + 0.35 * rangePos(totalWickets, R.totalWickets)
+    + 0.15 * (1 - rangePos(bowlingAverage, R.bowlingAverage));
+  const [oMin, oMax] = R.overallScore;
+  const overallScore = Math.round(oMin + rating * (oMax - oMin));
+
+  return {
+    overallScore,      // s3
+    totalRunsBatting,  // s4
+    highestScore,      // s5
+    totalWickets,      // s6
+    totalRunsBowling,  // s7
+  };
+}
+// ─────────────────────────────────────────────────────────────
+
+let firstChild = true;
+let lastSubmitTime = 0;
+const RATE_LIMIT_MS = 10000; // Minimum ms between QR generations
+
+// ── localStorage persistence ──────────────────────────────────
+const STORAGE_KEY = 'dodo2026_qr_codes';
+const EXPIRY_MS = 24 * 60 * 60 * 1000; // 1 day
+
+function saveQRToStorage(dataUrl, fullName) {
+  try {
+    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    stored.push({ url: dataUrl, name: fullName, ts: Date.now() });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
+  } catch (e) { /* storage unavailable */ }
+}
+
+function loadStoredQRs() {
+  try {
+    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    const now = Date.now();
+    const valid = stored.filter(item => now - item.ts < EXPIRY_MS);
+    if (valid.length !== stored.length) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(valid));
+    }
+    return valid;
+  } catch (e) { return []; }
+}
+
+// Fetch image from service and convert to base64 data URL for offline storage
+async function captureAsDataUrl(serviceUrl) {
+  try {
+    const response = await fetch(serviceUrl);
+    const blob = await response.blob();
+    return await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(blob);
+    });
+  } catch (e) {
+    return null; // if fetch fails, fall back to storing service URL
+  }
+}
+// ─────────────────────────────────────────────────────────────
+
+// ── QR card renderer ─────────────────────────────────────────
+function renderQRCard(imgSrc, fullName) {
+  // resolvedSrc starts as the service URL and gets swapped to the data URL once captured
+  let resolvedSrc = imgSrc;
+
+  const qrContainer = document.createElement('div');
+  qrContainer.className = 'qr-container';
+
+  const qrCodeDiv = document.createElement('div');
+  qrCodeDiv.className = 'qr-code';
+
+  const qrImage = document.createElement('img');
+  qrImage.style.width = '100%';
+  qrImage.style.height = '100%';
+  qrImage.alt = 'QR Code';
+  qrImage.src = imgSrc;
+  qrCodeDiv.appendChild(qrImage);
+
+  qrCodeDiv.onclick = function() {
+    fadeOthers(this);
+    openLightbox(resolvedSrc, fullName);
+  };
+
+  const qrName = document.createElement('p');
+  qrName.id = 'qrName';
+  qrName.textContent = fullName;
+
+  const downloadBtn = document.createElement('button');
+  downloadBtn.className = 'download-btn';
+  downloadBtn.textContent = 'Save QR Code';
+  downloadBtn.onclick = function() {
+    downloadQR(resolvedSrc, fullName);
+  };
+
+  qrContainer.appendChild(qrCodeDiv);
+  qrContainer.appendChild(qrName);
+  qrContainer.appendChild(downloadBtn);
+  document.getElementById('generatedQRCodes').appendChild(qrContainer);
+  document.getElementById('addChildButton').style.display = 'block';
+
+  // Returns a handle to swap in the data URL once it's ready
+  return { updateSrc: (newSrc) => { resolvedSrc = newSrc; } };
+}
+// ─────────────────────────────────────────────────────────────
+
+// Restore any QR codes saved within the last 24 hours
+(function restoreFromStorage() {
+  const saved = loadStoredQRs();
+  saved.forEach(item => {
+    renderQRCard(item.url, item.name);
+    firstChild = false;
+  });
+})();
+
+// Listen for form data from the Form embed via the parent Webflow page
+window.addEventListener('message', async function(event) {
+if (!event.data || event.data.type !== 'cny-form-submit') return;
+
+const now = Date.now();
+const remaining = RATE_LIMIT_MS - (now - lastSubmitTime);
+if (remaining > 0) {
+window.postMessage({ type: 'qr-blocked', reason: 'rate-limit', remainingMs: remaining }, '*');
+return;
+}
+
+const firstName = event.data.firstName.trim();
+const lastName = event.data.lastName.trim();
+const phoneNumber = event.data.phoneNumber;
+
+lastSubmitTime = now;
+const quantity = event.data.quantity || 1;
+
+const phoneString = QR_INCLUDE_QUANTITY
+? `${firstName} (q:${quantity})_${phoneNumber}`
+: `${firstName}_${phoneNumber}`;
+const encryptedPhoneString = await encryptString(phoneString);
+
+const stats = generateStats();
+
+const qrCodeUrl = `https://snap-snap.com.au?c1=stillsStart&s1=${encodeURIComponent(firstName)}&s2=${encodeURIComponent(lastName)}`
++ `&s3=${encodeURIComponent(stats.overallScore)}`
++ `&s4=${encodeURIComponent(stats.totalRunsBatting)}`
++ `&s5=${encodeURIComponent(stats.highestScore)}`
++ `&s6=${encodeURIComponent(stats.totalWickets)}`
++ `&s7=${encodeURIComponent(stats.totalRunsBowling)}`
++ `&s8=${encodeURIComponent(encryptedPhoneString)}`;
+
+// Generate QR code via service
+const base64Url = btoa(qrCodeUrl);
+const base64Key = btoa(QR_SECRET_KEY);
+const qrServiceRequestUrl = `${QR_SERVICE_URL}?url=${encodeURIComponent(base64Url)}&secret_key=${encodeURIComponent(base64Key)}&qr_di=${QR_DIMENSIONS}&event=${QR_EVENT_NAME}`;
+
+const fullName = `${firstName} ${lastName}`;
+const card = renderQRCard(qrServiceRequestUrl, fullName);
+
+// Capture image as data URL so storage and future renders need no API call
+captureAsDataUrl(qrServiceRequestUrl).then(dataUrl => {
+  const srcToStore = dataUrl || qrServiceRequestUrl;
+  saveQRToStorage(srcToStore, fullName);
+  if (dataUrl) card.updateSrc(dataUrl);
+});
+
+// Scroll down to the QR section in the Webflow page
+const qrSection = document.getElementById('qr');
+if (qrSection) {
+qrSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+if (firstChild) {
+firstChild = false;
+}
+});
+
+// Expose addChild globally for onclick attribute
+window.addChild = function() {
+// Tell the form embed to reset itself
+window.postMessage({ type: 'cny-reset-form' }, '*');
+// Scroll up to the form section in the Webflow page
+const formSection = document.getElementById('your_info');
+if (formSection) {
+formSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+};
+
+// ── Lightbox helpers ──────────────────────────────────────────
+
+function openLightbox(imgSrc, name) {
+const lightbox = document.getElementById('qr-lightbox');
+document.getElementById('qr-lightbox-qr-img').src = imgSrc;
+document.getElementById('qr-lightbox-name').textContent = name;
+lightbox.classList.add('open');
+}
+
+window.closeLightbox = function() {
+document.getElementById('qr-lightbox').classList.remove('open');
+document.querySelectorAll('.qr-container').forEach(c => c.classList.remove('faded'));
+};
+
+// Tap the dark backdrop (outside the card) to close
+document.getElementById('qr-lightbox').addEventListener('click', function(e) {
+if (e.target === this) closeLightbox();
+});
+
+// ─────────────────────────────────────────────────────────────
+
+async function downloadQR(imageUrl, name) {
+const fileName = `${name.replace(/\s+/g, '_')}_QR.png`;
+
+try {
+// Fetch image as blob to avoid CORS canvas tainting
+const response = await fetch(imageUrl);
+const imgBlob = await response.blob();
+
+// Load fetched blob into a clean image for canvas drawing
+const blobUrl = URL.createObjectURL(imgBlob);
+const img = new Image();
+img.src = blobUrl;
+
+await new Promise((resolve, reject) => {
+  img.onload = resolve;
+  img.onerror = reject;
+});
+
+const padding = 20;
+const textHeight = 40;
+const qrSize = 400;
+const totalWidth = qrSize + padding * 2;
+const totalHeight = qrSize + padding * 2 + textHeight;
+
+const dlCanvas = document.createElement('canvas');
+dlCanvas.width = totalWidth;
+dlCanvas.height = totalHeight;
+const dlCtx = dlCanvas.getContext('2d');
+
+// White background
+dlCtx.fillStyle = '#ffffff';
+dlCtx.fillRect(0, 0, totalWidth, totalHeight);
+
+// Draw QR image
+dlCtx.drawImage(img, padding, padding, qrSize, qrSize);
+URL.revokeObjectURL(blobUrl);
+
+// Draw name below
+dlCtx.fillStyle = '#1a0a0a';
+dlCtx.font = 'bold 20px Gilroy, Montserrat, sans-serif';
+dlCtx.textAlign = 'center';
+dlCtx.fillText(name, totalWidth / 2, qrSize + padding * 2 + 6);
+
+// Export as blob for share/download
+const finalBlob = await new Promise(resolve => dlCanvas.toBlob(resolve, 'image/png'));
+const file = new File([finalBlob], fileName, { type: 'image/png' });
+
+// Try native share sheet on mobile (includes "Save to Photos")
+if (navigator.canShare && navigator.canShare({ files: [file] })) {
+  try {
+    await navigator.share({ files: [file], title: `${name} QR Code` });
+    return;
+  } catch (e) {
+    // User cancelled — fall through to download
+  }
+}
+
+// Desktop / fallback: trigger file download
+const link = document.createElement('a');
+link.download = fileName;
+link.href = URL.createObjectURL(finalBlob);
+link.click();
+setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+
+} catch (err) {
+// If fetch fails (CORS), open image directly so user can long-press to save
+console.warn('QR download failed, opening image directly:', err);
+window.open(imageUrl, '_blank');
+}
+}
+
+function fadeOthers(clickedImage) {
+const allContainers = document.querySelectorAll('.qr-container');
+allContainers.forEach(container => {
+if (!container.contains(clickedImage)) {
+container.classList.add('faded');
+} else {
+container.classList.remove('faded');
+}
+});
+}
+
+async function encryptString(fileName) {
+try {
+const publicKey = await window.crypto.subtle.importKey(
+"spki",
+Uint8Array.from(atob(public_key.replace(/-----(BEGIN|END) PUBLIC KEY-----|\n/g, "")), c => c.charCodeAt(0)),
+{
+name: "RSA-OAEP",
+hash: { name: "SHA-1" },
+},
+true,
+["encrypt"]
+);
+const encoder = new TextEncoder();
+const data = encoder.encode(fileName);
+const encryptedData = await window.crypto.subtle.encrypt(
+{
+name: "RSA-OAEP",
+},
+publicKey,
+data
+);
+const encryptedString = btoa(
+String.fromCharCode(...new Uint8Array(encryptedData))
+).replace(/\//g, "-");
+return encryptedString;
+} catch (error) {
+console.error("Encryption error:", error);
+return null;
+}
+}
+
+})();
+</script>
+</body>
+</html>
